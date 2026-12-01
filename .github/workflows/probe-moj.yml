@@ -3,6 +3,11 @@ name: 實測全國法規資料庫 API
 # 手動觸發，或推到 claude/probe 分支時跑。只讀官方公開資料，不寫回 repo。
 on:
   workflow_dispatch:
+    inputs:
+      urls:
+        description: 只測這些網址能不能連（空白分隔）；留空跑完整實測
+        required: false
+        default: ""
   push:
     branches: [claude/probe]
     paths: [tools/probe_moj.py, config/laws.json, .github/workflows/probe-moj.yml]
@@ -16,7 +21,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch check
+        if: inputs.urls != ''
+        env:
+          URLS: ${{ inputs.urls }}
+        run: python3 tools/fetch_check.py $URLS
       - name: Probe
+        if: inputs.urls == ''
         run: python3 tools/probe_moj.py --out probe_out | tee probe_out.log; cat probe_out/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
