@@ -1,34 +1,203 @@
 {
-  "_note": "收錄清單（使用者 2026-12-02 定案：比照不動產經紀人考科＋現場必備）。name 必須與全國法規資料庫 LawName 完全一致；pcode 由 probe 實測後填入。priority 1＝現場常用（排序在前），2＝考科補充。tag 對應情境標籤顏色。source：api＝官方 API；manual＝API 沒有，需人工匯入。",
-  "laws": [
-    {"name": "民法", "priority": 1, "tag": "buy"},
-    {"name": "不動產經紀業管理條例", "priority": 1, "tag": "agent"},
-    {"name": "不動產經紀業管理條例施行細則", "priority": 1, "tag": "agent"},
-    {"name": "所得稅法", "priority": 1, "tag": "tax"},
-    {"name": "土地稅法", "priority": 1, "tag": "tax"},
-    {"name": "契稅條例", "priority": 1, "tag": "tax"},
-    {"name": "房屋稅條例", "priority": 1, "tag": "tax"},
-    {"name": "平均地權條例", "priority": 1, "tag": "land"},
-    {"name": "公寓大廈管理條例", "priority": 1, "tag": "condo"},
-    {"name": "租賃住宅市場發展及管理條例", "priority": 1, "tag": "rent"},
-    {"name": "消費者保護法", "priority": 1, "tag": "buy"},
-    {"name": "土地法", "priority": 1, "tag": "land"},
-    {"name": "建築法", "priority": 1, "tag": "land"},
-    {"name": "地政士法", "priority": 1, "tag": "agent"},
-    {"name": "不動產成交案件實際資訊申報登錄及預售屋銷售資訊備查辦法", "priority": 1, "tag": "land"},
-    {"name": "成屋買賣定型化契約應記載及不得記載事項", "priority": 1, "tag": "buy"},
-    {"name": "預售屋買賣定型化契約應記載及不得記載事項", "priority": 1, "tag": "buy"},
-    {"name": "不動產委託銷售定型化契約應記載及不得記載事項", "priority": 1, "tag": "agent"},
-    {"name": "不動產說明書應記載及不得記載事項", "priority": 1, "tag": "agent"},
-    {"name": "住宅租賃定型化契約應記載及不得記載事項", "priority": 1, "tag": "rent"},
-    {"name": "平均地權條例施行細則", "priority": 2, "tag": "land"},
-    {"name": "土地稅法施行細則", "priority": 2, "tag": "tax"},
-    {"name": "所得稅法施行細則", "priority": 2, "tag": "tax"},
-    {"name": "土地徵收條例", "priority": 2, "tag": "land"},
-    {"name": "非都市土地使用管制規則", "priority": 2, "tag": "land"},
-    {"name": "區域計畫法", "priority": 2, "tag": "land"},
-    {"name": "都市計畫法", "priority": 2, "tag": "land"},
-    {"name": "公平交易法", "priority": 2, "tag": "agent"},
-    {"name": "不動產估價技術規則", "priority": 2, "tag": "agent"}
-  ]
+ "_note": "收錄清單（使用者 2026-12-02 定案：比照不動產經紀人考科＋現場必備）。name 必須與全國法規資料庫 LawName 完全一致；pcode 為 2026-12-02 probe 實測值。priority 1＝現場常用（排序在前），2＝考科補充。tag 對應情境標籤顏色。source：api＝官方 API；manual＝API 沒有，需人工匯入。",
+ "laws": [
+  {
+   "name": "民法",
+   "priority": 1,
+   "tag": "buy",
+   "pcode": "B0000001",
+   "source": "api"
+  },
+  {
+   "name": "不動產經紀業管理條例",
+   "priority": 1,
+   "tag": "agent",
+   "pcode": "D0060066",
+   "source": "api"
+  },
+  {
+   "name": "不動產經紀業管理條例施行細則",
+   "priority": 1,
+   "tag": "agent",
+   "pcode": "D0060068",
+   "source": "api"
+  },
+  {
+   "name": "所得稅法",
+   "priority": 1,
+   "tag": "tax",
+   "pcode": "G0340003",
+   "source": "api"
+  },
+  {
+   "name": "土地稅法",
+   "priority": 1,
+   "tag": "tax",
+   "pcode": "G0340096",
+   "source": "api"
+  },
+  {
+   "name": "契稅條例",
+   "priority": 1,
+   "tag": "tax",
+   "pcode": "G0340105",
+   "source": "api"
+  },
+  {
+   "name": "房屋稅條例",
+   "priority": 1,
+   "tag": "tax",
+   "pcode": "G0340102",
+   "source": "api"
+  },
+  {
+   "name": "平均地權條例",
+   "priority": 1,
+   "tag": "land",
+   "pcode": "D0060009",
+   "source": "api"
+  },
+  {
+   "name": "公寓大廈管理條例",
+   "priority": 1,
+   "tag": "condo",
+   "pcode": "D0070118",
+   "source": "api"
+  },
+  {
+   "name": "租賃住宅市場發展及管理條例",
+   "priority": 1,
+   "tag": "rent",
+   "pcode": "D0060125",
+   "source": "api"
+  },
+  {
+   "name": "消費者保護法",
+   "priority": 1,
+   "tag": "buy",
+   "pcode": "J0170001",
+   "source": "api"
+  },
+  {
+   "name": "土地法",
+   "priority": 1,
+   "tag": "land",
+   "pcode": "D0060001",
+   "source": "api"
+  },
+  {
+   "name": "建築法",
+   "priority": 1,
+   "tag": "land",
+   "pcode": "D0070109",
+   "source": "api"
+  },
+  {
+   "name": "地政士法",
+   "priority": 1,
+   "tag": "agent",
+   "pcode": "D0060081",
+   "source": "api"
+  },
+  {
+   "name": "不動產成交案件實際資訊申報登錄及預售屋銷售資訊備查辦法",
+   "priority": 1,
+   "tag": "land",
+   "pcode": "D0060118",
+   "source": "api"
+  },
+  {
+   "name": "成屋買賣定型化契約應記載及不得記載事項",
+   "priority": 1,
+   "tag": "buy",
+   "source": "manual"
+  },
+  {
+   "name": "預售屋買賣定型化契約應記載及不得記載事項",
+   "priority": 1,
+   "tag": "buy",
+   "source": "manual"
+  },
+  {
+   "name": "不動產委託銷售定型化契約應記載及不得記載事項",
+   "priority": 1,
+   "tag": "agent",
+   "source": "manual"
+  },
+  {
+   "name": "不動產說明書應記載及不得記載事項",
+   "priority": 1,
+   "tag": "agent",
+   "source": "manual"
+  },
+  {
+   "name": "住宅租賃定型化契約應記載及不得記載事項",
+   "priority": 1,
+   "tag": "rent",
+   "source": "manual"
+  },
+  {
+   "name": "平均地權條例施行細則",
+   "priority": 2,
+   "tag": "land",
+   "pcode": "D0060010",
+   "source": "api"
+  },
+  {
+   "name": "土地稅法施行細則",
+   "priority": 2,
+   "tag": "tax",
+   "pcode": "G0340097",
+   "source": "api"
+  },
+  {
+   "name": "所得稅法施行細則",
+   "priority": 2,
+   "tag": "tax",
+   "pcode": "G0340004",
+   "source": "api"
+  },
+  {
+   "name": "土地徵收條例",
+   "priority": 2,
+   "tag": "land",
+   "pcode": "D0060058",
+   "source": "api"
+  },
+  {
+   "name": "非都市土地使用管制規則",
+   "priority": 2,
+   "tag": "land",
+   "pcode": "D0060013",
+   "source": "api"
+  },
+  {
+   "name": "區域計畫法",
+   "priority": 2,
+   "tag": "land",
+   "pcode": "D0070030",
+   "source": "api"
+  },
+  {
+   "name": "都市計畫法",
+   "priority": 2,
+   "tag": "land",
+   "pcode": "D0070001",
+   "source": "api"
+  },
+  {
+   "name": "公平交易法",
+   "priority": 2,
+   "tag": "agent",
+   "pcode": "J0150002",
+   "source": "api"
+  },
+  {
+   "name": "不動產估價技術規則",
+   "priority": 2,
+   "tag": "agent",
+   "pcode": "D0060077",
+   "source": "api"
+  }
+ ]
 }
