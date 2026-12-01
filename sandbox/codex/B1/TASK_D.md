@@ -11,7 +11,7 @@
 - 未知路徑當首頁。
 
 ## 畫面
-- 首頁：情境卡片（FLAGS.scenarioCards；每張 `.card`：`.tag-<tag>` 標籤、`.card-title`、note、refs 清單——有 law+art 的是可點列連到 `/law/<id>#<art>`，art 空的連到整部法規，own=true 的前面加 `.tag-own`「本站整理」灰標籤、不可點；有 verify 的卡片底部 `.note` 顯示「待核對：…」）→ 近期修法（FLAGS.recentChanges；version.recent，每筆列法規名、修正日（民國＋西元）、變動條號連結）→ 收藏 → 最近查過 → 都沒有時不顯示該區塊。
+- 首頁：情境卡片（FLAGS.scenarioCards；每張 `.card`：`.tag-<tag>` 標籤、`.card-title`、note、refs 清單——有 law+art 的是可點列連到 `/law/<id>#<art>`，art 空的連到整部法規，own=true 的前面加 `.tag-own`「本站整理」灰標籤、不可點；refs 指到的法規不在 version.laws 裡（人工匯入尚未完成）時，該列不可點、後面加 `.note`「（原文整理中）」；有 verify 的卡片底部 `.note` 顯示「待核對：…」）→ 近期修法（FLAGS.recentChanges；version.recent，每筆列法規名、修正日（民國＋西元）、變動條號連結）→ 收藏 → 最近查過 → 都沒有時不顯示該區塊。
 - 搜尋：parseQuery。article／law 直接導向法規頁；keyword 顯示「找到 N 條」＋結果列（法規名＋條號、chapter、條文前 80 字用 highlight 標 `.hit`），每列連到該條；「顯示更多」每次加 50。0 筆顯示 `.empty`「找不到。可以換個說法，例如『定金』『押金』，或直接打條號『民法249』。」搜尋字串同步到網址 `?q=`（replaceState）。
 - 法規頁：`.art-head` 法規名、`.dates`（官方最後修正日：民國 X 年 MM 月 DD 日（YYYY-MM-DD）；本站同步：YYYY-MM-DD HH:mm（台灣時間）；manual 的另標「人工匯入，最後核對日 …」）、官方全文連結（`.btn.btn-sm`「到官方頁面核對」，api 用 law.url，manual 用 sourceUrl）、章節 `.chapter` 與每條 `.art`（id=`a-<no>`；`.art-text` 原文；`.actions`：收藏／取消收藏、複製、該條官方連結；底部 `.note` 免責一行）。條數多（民法 1,439 條）時要順：用 `content-visibility:auto` 或分段插入，首屏 300 毫秒內出現。
 - 條號直跳時：捲到該條，畫面頂部顯示「上一條／下一條」按鈕列。每次開到某條就 `addRecent`。
