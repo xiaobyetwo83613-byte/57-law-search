@@ -149,6 +149,20 @@ def main():
         if not found:
             md.append(f"**{name}**：全文沒有「{kw}」")
 
+    # 服務費上限函釋：內政部主管法規共用系統（不在全國法規資料庫 API 內）
+    md += ["", "## 不動產仲介經紀業報酬計收標準規定（內政部主管法規共用系統）", ""]
+    try:
+        data, info = fetch("https://glrs.moi.gov.tw/LawContent.aspx?id=FL053366")
+        page = data.decode("utf-8", "replace")
+        page = re.sub(r"(?is)<(script|style).*?</\1>", " ", page)
+        page = re.sub(r"<[^>]+>", " ", page)
+        page = re.sub(r"&nbsp;", " ", page)
+        page = re.sub(r"\s+", " ", page)
+        i = page.find("報酬計收標準")
+        md.append(f"HTTP {info['status']}：" + page[max(0, i - 200): i + 1500])
+    except Exception as e:
+        md.append(f"讀取失敗：{type(e).__name__}：{e}")
+
     text = "\n".join(md)
     open(os.path.join(a.out, "summary.md"), "w", encoding="utf-8").write(text)
     json.dump(subset, open(os.path.join(a.out, "subset.json"), "w", encoding="utf-8"), ensure_ascii=False)
