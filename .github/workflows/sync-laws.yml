@@ -1,0 +1,40 @@
+name: 每週同步法規
+
+# 每週六 03:00 台灣時間（UTC 週五 19:00）。全國法規資料庫每週五更新。
+# build_data.py 安全檢查不過會失敗結束，網站維持上週版本，GitHub 會寄失敗通知信。
+on:
+  schedule:
+    - cron: "0 19 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-laws
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下載官方資料
+        run: |
+          mkdir -p "$RUNNER_TEMP/moj"
+          for k in law order; do
+            for i in 1 2 3; do
+              curl -fsSL --max-time 180 -A "law-search-sync/1.0" -o "$RUNNER_TEMP/moj/$k.zip" "https://law.moj.gov.tw/api/ch/$k/json" && break
+              echo "第 $i 次下載 $k 失敗"; [ $i = 3 ] && { echo "::error::連不上全國法規資料庫（$k），本週不更新"; exit 1; }; sleep 30
+            done
+          done
+          ls -l "$RUNNER_TEMP/moj"
+      - name: 轉換與安全檢查
+        run: python3 scripts/build_data.py --law "$RUNNER_TEMP/moj/law.zip" --order "$RUNNER_TEMP/moj/order.zip" --config config/laws.json --manual config/manual --out site/data
+      - name: 有變動才提交
+        run: |
+          git add site/data
+          if git diff --cached --quiet; then echo "官方資料沒有變動"; exit 0; fi
+          git -c user.name="law-sync-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "資料同步 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')（台灣時間）"
+          git push origin HEAD:main

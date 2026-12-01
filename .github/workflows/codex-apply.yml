@@ -1,0 +1,106 @@
+name: Codex 修改自動套用
+
+# 2026-11-27：Codex 機器人的每則留言都處理（有無圍欄皆可），沒有 diff 也回「未套用＋原因」，不再靜默略過（PR 510 三次 skipped）。
+# Codex 在 PR 留言貼出 diff 後，這裡自動套到 PR 分支、推送、啟動測試，
+# 再留一行結果。Claude 不必再抓留言原文、轉義、git am（省 Claude 額度）。
+# issue_comment 一律使用 main 上的這份設定與 main 上的 tools/codex_apply.py。
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: codex-apply-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == 'chatgpt-codex-connector[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.issue.number }}
+      CID: ${{ github.event.comment.id }}
+    steps:
+      - name: Read PR
+        id: pr
+        run: |
+          info=$(gh api "repos/$REPO/pulls/$PR" --jq '[.head.ref, (.head.repo.full_name == .base.repo.full_name|tostring), .state] | @tsv')
+          IFS=$'\t' read -r head same state <<<"$info"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          if [ "$same" != true ] || [ "$state" != open ] || [[ "$head" != claude/* ]]; then
+            echo "skip: head=$head same=$same state=$state"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout trusted helper from main
+        if: steps.pr.outputs.skip != '1'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: _trusted
+          sparse-checkout: tools/codex_apply.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Checkout PR branch
+        if: steps.pr.outputs.skip != '1'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.head }}
+          path: work
+          fetch-depth: 50
+
+      - name: Apply patch
+        if: steps.pr.outputs.skip != '1'
+        id: apply
+        working-directory: work
+        env:
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+          set +e
+          out=$(python3 ../_trusted/tools/codex_apply.py --body "$RUNNER_TEMP/body.md" --comment-id "$CID")
+          code=$?
+          set -e
+          echo "$out"
+          { echo "code=$code"; echo "out<<EOF"; echo "$out"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
+      - name: Push and start tests
+        id: push
+        if: steps.pr.outputs.skip != '1' && steps.apply.outputs.code == '0'
+        working-directory: work
+        env:
+          HEAD: ${{ steps.pr.outputs.head }}
+        run: |
+          for i in 1 2 3; do
+            git push origin "HEAD:$HEAD" && break
+            git pull --rebase -q origin "$HEAD"; sleep $((i*5))
+          done
+          # Pushes made with GITHUB_TOKEN do not start pull_request CI. 2026-11-26 省額度：只有 PR 已標「可合併」才手動叫完整測試，
+          # 未標的 PR 等標籤（加標籤時會自己跑）；先前每次套用都叫，一天約 29 次、約 150 分鐘。
+          if gh pr view "$PR" --repo "$REPO" --json labels --jq '.labels[].name' | grep -qx '可合併'; then
+            gh workflow run ci.yml --repo "$REPO" --ref "$HEAD" || true
+            echo "started=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "PR 未標「可合併」，不啟動完整測試"
+          fi
+
+      - name: Report
+        if: always() && steps.pr.outputs.skip != '1'
+        env:
+          CODE: ${{ steps.apply.outputs.code }}
+          OUT: ${{ steps.apply.outputs.out }}
+          STARTED: ${{ steps.push.outputs.started }}
+        run: |
+          if [ "$CODE" = 0 ] && [ "$STARTED" = 1 ]; then msg="codex-apply: 已套用並推送，測試已啟動。$OUT"
+          elif [ "$CODE" = 0 ]; then msg="codex-apply: 已套用並推送，未啟動測試（PR 未標「可合併」，標了才跑）。$OUT"
+          else msg="codex-apply: 未套用（code=$CODE）。$OUT"; fi
+          gh api "repos/$REPO/issues/$PR/comments" -f body="$msg (comment $CID)" >/dev/null
