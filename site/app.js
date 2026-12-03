@@ -69,6 +69,11 @@ const articleUrl = (law, no) => law.source === "manual" || !/^[A-Z]\d+$/.test(la
   ? law.sourceUrl || law.url || "https://law.moj.gov.tw/"
   : `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${law.id}&flno=${no}`;
 const lawUrl = (law) => law.url || law.sourceUrl || "https://law.moj.gov.tw/";
+// 條號顯示：一般法規「第 N 條」；人工匯入的應記載/不得記載事項「應記載事項 第 N 點」
+const noLabel = (no) => {
+  const m = /^([應不])(\d+)(?:-(\d+))?$/.exec(String(no ?? ""));
+  return m ? `${m[1] === "應" ? "應記載事項" : "不得記載事項"} 第 ${m[2]}${m[3] ? "之" + m[3] : ""} 點` : `第 ${no} 條`;
+};
 const lawPath = (id, no) => "/law/" + encodeURIComponent(id) + (no ? "#" + no : "");
 
 function navigate(url, replace = false) {
@@ -80,7 +85,7 @@ function navigate(url, replace = false) {
 // ---------- 首頁 ----------
 function lawRow(name, no, sub) {
   const e = lawByName(name);
-  const label = no ? `${name} 第 ${no} 條` : name;
+  const label = no ? `${name} ${noLabel(no)}` : name;
   if (!e) return h("li", { class: "row" }, label, h("span", { class: "row-sub", text: "（原文整理中）" }));
   return h("li", {}, h("a", { class: "row", href: lawPath(e.id, no), "data-nav": "" }, label,
     sub ? h("span", { class: "row-sub", text: sub }) : null));
@@ -98,7 +103,7 @@ function savedList(title, items) {
       const law = data.laws.get(x.lawId);
       if (!law) return null;
       return h("li", {}, h("a", { class: "row", href: lawPath(x.lawId, x.no), "data-nav": "" },
-        `${law.name} 第 ${x.no} 條`, h("span", { class: "row-sub", text: snippet(x.lawId, x.no) })));
+        `${law.name} ${noLabel(x.no)}`, h("span", { class: "row-sub", text: snippet(x.lawId, x.no) })));
     })
     .filter(Boolean);
   if (!rows.length) return null;
@@ -177,7 +182,7 @@ function renderSearch(q) {
     const first = Math.max(0, Math.min(...words.map((w) => { const i = body.indexOf(w); return i < 0 ? Infinity : i; })) - 20);
     const piece = (first > 0 ? "…" : "") + body.slice(first, first + 90) + (body.length > first + 90 ? "…" : "");
     ul.append(h("li", {}, h("a", { class: "row", href: lawPath(r.lawId, r.no), "data-nav": "" },
-      `${r.lawName} 第 ${r.no} 條`,
+      `${r.lawName} ${noLabel(r.no)}`,
       r.chapter ? h("span", { class: "row-sub", text: r.chapter }) : null,
       h("span", { class: "row-sub" }, highlight(piece, words).map((s) => (s.hit ? h("span", { class: "hit", text: s.t }) : s.t))))));
   }
@@ -190,7 +195,7 @@ function renderSearch(q) {
 
 // ---------- 法規頁 ----------
 function copyText(law, it) {
-  return `${law.name} 第 ${it.no} 條\n${it.text}\n修正日期：${rocDate(law.modified)}\n資料來源：全國法規資料庫 ${articleUrl(law, it.no)}`;
+  return `${law.name} ${noLabel(it.no)}\n${it.text}\n修正日期：${rocDate(law.modified)}\n資料來源：${law.source === "manual" ? "行政院網站（內政部公告）" : "全國法規資料庫"} ${articleUrl(law, it.no)}`;
 }
 
 async function copy(text) {
@@ -222,6 +227,7 @@ function renderLaw(key, no) {
   frag.append(h("p", { class: "dates", text: `官方最後修正：${rocDate(law.modified)}` }));
   frag.append(h("p", { class: "dates", text: `本站同步：${twTime(gen)}（台灣時間）` }));
   if (law.source === "manual") frag.append(h("p", { class: "dates", text: `人工匯入，最後核對日 ${law.checkedAt || "未提供"}` }));
+  if (law.partial) frag.append(h("p", { class: "note", text: "這部只收錄部分點次（見下方），其餘請看官方全文。" }));
   frag.append(h("div", { class: "actions" }, h("a", { class: "btn btn-sm", href: lawUrl(law), target: "_blank", rel: "noopener", text: "到官方頁面核對" })));
 
   const arts = law.items.filter((x) => x.t === "a");
@@ -229,10 +235,10 @@ function renderLaw(key, no) {
   if (no && idx >= 0) {
     const prev = arts[idx - 1], next = arts[idx + 1];
     frag.append(h("div", { class: "actions" },
-      prev ? h("a", { class: "btn btn-sm", href: lawPath(law.id, prev.no), "data-nav": "", text: `上一條（${prev.no}）` }) : null,
-      next ? h("a", { class: "btn btn-sm", href: lawPath(law.id, next.no), "data-nav": "", text: `下一條（${next.no}）` }) : null));
+      prev ? h("a", { class: "btn btn-sm", href: lawPath(law.id, prev.no), "data-nav": "", text: `上一${law.source === "manual" ? "點" : "條"}（${prev.no.replace(/^[應不]/, "")}）` }) : null,
+      next ? h("a", { class: "btn btn-sm", href: lawPath(law.id, next.no), "data-nav": "", text: `下一${law.source === "manual" ? "點" : "條"}（${next.no.replace(/^[應不]/, "")}）` }) : null));
   } else if (no) {
-    frag.append(h("p", { class: "note", text: `這部法規找不到第 ${no} 條，以下顯示全文。` }));
+    frag.append(h("p", { class: "note", text: `這部法規找不到${noLabel(no)}，以下顯示全文。` }));
   }
 
   const body = document.createDocumentFragment();
@@ -247,7 +253,7 @@ function renderLaw(key, no) {
       toast(now ? "已收藏" : "已取消收藏");
     });
     body.append(h("section", { class: "art", id: "a-" + it.no },
-      h("h2", { class: "art-head", text: `第 ${it.no} 條` }),
+      h("h2", { class: "art-head", text: `${noLabel(it.no)}` }),
       h("p", { class: "art-text", text: it.text }),
       h("div", { class: "actions" },
         favBtn,

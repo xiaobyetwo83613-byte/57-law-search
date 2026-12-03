@@ -8,6 +8,10 @@ on:
         description: 只測這些網址能不能連（空白分隔）；留空跑完整實測
         required: false
         default: ""
+      max:
+        description: 每個網址最多印幾個字
+        required: false
+        default: "400"
   push:
     branches: [claude/probe]
     paths: [tools/probe_moj.py, config/laws.json, .github/workflows/probe-moj.yml]
@@ -21,11 +25,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get install -y poppler-utils >/dev/null
       - name: Fetch check
         if: inputs.urls != ''
         env:
           URLS: ${{ inputs.urls }}
-        run: python3 tools/fetch_check.py $URLS
+        run: python3 tools/fetch_check.py --max ${{ inputs.max || 400 }} $URLS
       - name: Probe
         if: inputs.urls == ''
         run: python3 tools/probe_moj.py --out probe_out | tee probe_out.log; cat probe_out/summary.md >> "$GITHUB_STEP_SUMMARY"
