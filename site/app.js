@@ -72,7 +72,7 @@ const lawUrl = (law) => law.url || law.sourceUrl || "https://law.moj.gov.tw/";
 // 條號顯示：一般法規「第 N 條」；人工匯入的應記載/不得記載事項「應記載事項 第 N 點」
 const noLabel = (no) => {
   const m = /^([應不])(\d+)(?:-(\d+))?$/.exec(String(no ?? ""));
-  return m ? `${m[1] === "應" ? "應記載事項" : "不得記載事項"} 第 ${m[2]}${m[3] ? "之" + m[3] : ""} 點` : `第 ${no} 條`;
+  return m ? `${m[1] === "應" ? "應記載事項" : "不得記載事項"} 第 ${m[2]} 點${m[3] ? "之 " + m[3] : ""}` : `第 ${no} 條`;
 };
 const lawPath = (id, no) => "/law/" + encodeURIComponent(id) + (no ? "#" + no : "");
 
@@ -268,7 +268,10 @@ function renderLaw(key, no) {
     store.addRecent(law.id, no);
     const target = document.getElementById("a-" + no);
     if (target) {
-      target.scrollIntoView({ block: "start" });
+      // 條文用 content-visibility 延後排版，高度會在捲動後才確定；再對齊幾次才不會偏掉
+      const align = () => target.scrollIntoView({ block: "start" });
+      align();
+      [60, 200, 500].forEach((ms) => setTimeout(align, ms));
       const text = target.querySelector(".art-text");
       text.classList.add("hit");
       setTimeout(() => text.classList.remove("hit"), 1800);
