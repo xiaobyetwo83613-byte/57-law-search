@@ -22,7 +22,7 @@ h1, h2, h3, button { font-family: var(--font-serif); }
   flex-wrap: wrap;
 }
 #home { font: 700 var(--ink-fs-head)/1.2 var(--font-serif); flex: 0 0 auto; }
-#searchForm { display: flex; gap: var(--ink-sp-2); flex: 1 1 220px; min-width: 0; }
+#searchForm { display: flex; gap: var(--ink-sp-2); flex: 1 1 100%; order: 3; min-width: 0; }
 #q {
   flex: 1; min-width: 0; height: var(--ink-btn-md);
   padding: 0 var(--ink-sp-3);
@@ -31,6 +31,7 @@ h1, h2, h3, button { font-family: var(--font-serif); }
   font: var(--ink-fs-body) var(--font-sans);
 }
 #fontBtn { margin-left: auto; }
+#q::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 
 .btn {
   position: relative;
@@ -111,5 +112,6 @@ dialog#disclaimer {
 dialog#disclaimer::backdrop { background: rgba(0, 0, 0, .5); }
 
 @media (min-width: 900px) {
+  #searchForm { flex: 1 1 320px; order: 0; }
   #top, main#view, #foot, #status { padding-left: max(var(--ink-gutter), calc((100% - 760px) / 2)); padding-right: max(var(--ink-gutter), calc((100% - 760px) / 2)); }
 }
