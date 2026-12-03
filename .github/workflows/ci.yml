@@ -31,4 +31,4 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: JS 測試
         run: |
-          if ls tests/*.test.mjs >/dev/null 2>&1; then node --test tests/; else echo "尚無 JS 測試"; fi
+          if ls tests/*.test.mjs >/dev/null 2>&1; then node --test tests/*.test.mjs; else echo "尚無 JS 測試"; fi
