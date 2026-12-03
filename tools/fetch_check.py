@@ -26,7 +26,7 @@ for url in args:
                 txt = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, text=True).stdout
         else:
             txt = data.decode("utf-8", "replace")
-            links = sorted(set(re.findall(r'href="([^"]*(?:File|\.pdf|\.odt|\.doc)[^"]*)"', txt, re.I)))
+            links = sorted(set(re.findall(r'href="([^"]*(?:File|DFB720D019CCCB0A|\.pdf|\.odt|\.doc)[^"]*)"', txt, re.I)))
             print("LINKS", url, links[:30])
             txt = re.sub(r"(?is)<(script|style).*?</\1>", " ", txt)
             txt = re.sub(r"<[^>]+>", " ", txt)
