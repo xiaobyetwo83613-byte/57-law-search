@@ -149,7 +149,7 @@ def build(args):
             law = {"id": "M" + hashlib.sha1(name.encode()).hexdigest()[:8].upper(), "name": name,
                    "modified": m.get("modified", ""), "effective": m.get("effective", ""), "source": "manual",
                    "url": m.get("sourceUrl", ""), "checkedAt": m.get("checkedAt", ""), "sourceUrl": m.get("sourceUrl", ""),
-                   "items": m.get("items", [])}
+                   "partial": bool(m.get("partial")), "items": m.get("items", [])}
         laws[law["id"]] = law
         entries.append((ent, law))
 
