@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>法條速查</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ink.css?v=1">
+<link rel="stylesheet" href="/app.css?v=1">
+</head>
+<body>
+<header id="top">
+  <a id="home" href="/">法條速查</a>
+  <form id="searchForm" role="search" autocomplete="off">
+    <input id="q" type="search" placeholder="條號或關鍵字，例：民法354、斡旋金" aria-label="搜尋法條" enterkeyhint="search">
+    <button id="searchBtn" class="btn" type="submit">查</button>
+  </form>
+  <button id="fontBtn" class="btn btn-sm" type="button">字級</button>
+</header>
+<div id="status" role="status" hidden></div>
+<main id="view"><p class="note">載入中…</p></main>
+<footer id="foot">
+  <p id="dataDates" class="dates"></p>
+  <p class="note">資料來源：法務部全國法規資料庫，依政府資料開放授權條款第 1 版（https://data.gov.tw/license）利用。本服務僅供查詢參考，不構成法律意見；條文以主管機關公告為準。</p>
+  <button id="aboutBtn" class="btn btn-sm" type="button">使用說明與免責</button>
+</footer>
+<dialog id="disclaimer">
+  <h2 class="section-title">使用前請先閱讀</h2>
+  <p>本服務內容整理自法務部全國法規資料庫，僅供查詢參考，不構成法律意見。條文以主管機關公告為準，個案請洽律師、地政士或主管機關。</p>
+  <div class="actions"><button id="ackBtn" class="btn btn-primary" type="button">我知道了</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript><p class="note">此網頁需要開啟 JavaScript 才能查詢。請在瀏覽器設定中開啟後重新整理。</p></noscript>
+<script type="module" src="/app.js?v=1"></script>
+</body>
+</html>
