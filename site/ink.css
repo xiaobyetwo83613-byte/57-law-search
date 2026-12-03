@@ -1,0 +1,55 @@
+/* 六組墨線變數（對照 57-RealEstate-AI docs/DESIGN_SYSTEM.md）。本檔只定義變數。 */
+:root {
+  --bg: #FFFFFF;
+  --fg: #1F1F1F;
+  --muted: #666666;
+  --card: #FAFAF7;
+
+  --ink-fs-note: 13px;
+  --ink-fs-sub: 14px;
+  --ink-fs-body: 16px;
+  --ink-fs-head: 18px;
+  --ink-fs-title: 20px;
+  --ink-fs-figure: 24px;
+
+  --ink-r-tag: 6px;
+  --ink-r-ctl: 10px;
+  --ink-r-card: 12px;
+  --ink-r-pill: 999px;
+
+  --ink-sp-1: 4px;
+  --ink-sp-2: 8px;
+  --ink-sp-3: 12px;
+  --ink-sp-4: 16px;
+  --ink-sp-5: 24px;
+
+  --ink-btn-lg: 52px;
+  --ink-btn-md: 44px;
+  --ink-btn-sm: 32px;
+  --ink-tap: 40px;
+  --ink-gutter: 16px;
+
+  --ink-line: 1px solid var(--fg);
+  --ink-line-soft: 1px solid var(--muted);
+
+  --t-buy: #FAD7C0;
+  --t-rent: #CDEBD3;
+  --t-tax: #F8EBB5;
+  --t-land: #CFE1F5;
+  --t-condo: #E2D6F3;
+  --t-agent: #F6D0D6;
+  --t-own: #E4E4E4;
+  --tag-fg: #2B2B2B;
+  --hit: #F8EBB5;
+
+  --font-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161616;
+    --fg: #EDEDED;
+    --muted: #A8A8A8;
+    --card: #202020;
+  }
+}
