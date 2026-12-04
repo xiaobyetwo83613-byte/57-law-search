@@ -111,6 +111,26 @@ dialog#disclaimer {
 }
 dialog#disclaimer::backdrop { background: rgba(0, 0, 0, .5); }
 
+/* ---- 新畫面功能（預覽）---- */
+.ask-label { margin: var(--ink-sp-2) 0 0; font-size: var(--ink-fs-note); font-weight: 700; color: var(--muted); }
+.art-text a.xref { font-weight: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+.art-paras { display: grid; gap: var(--ink-sp-2); }
+.para { display: grid; grid-template-columns: 3.6em 1fr; gap: var(--ink-sp-2); align-items: start; }
+.para-n { margin-top: .35em; padding: 1px 0; border-radius: var(--ink-r-tag); background: var(--t-own); color: var(--tag-fg); font: 700 var(--ink-fs-note)/1.5 var(--font-sans); text-align: center; }
+.official { margin: var(--ink-sp-2) 0; padding: var(--ink-sp-2) var(--ink-sp-3); background: var(--card); border: var(--ink-line-soft); border-radius: var(--ink-r-ctl); }
+.official .row { min-height: 0; padding: var(--ink-sp-2) 0 0; border: 0; text-decoration: underline; }
+.chg-tag { margin-left: var(--ink-sp-2); }
+.chg-banner { margin: 0 0 var(--ink-sp-2); padding: var(--ink-sp-2) var(--ink-sp-3); background: var(--card); border: var(--ink-line-soft); border-radius: var(--ink-r-ctl); font-size: var(--ink-fs-sub); }
+details.toc { margin: var(--ink-sp-3) 0; }
+details.toc > summary { list-style: none; cursor: pointer; }
+details.toc > summary::-webkit-details-marker { display: none; }
+.toc-list { margin-top: var(--ink-sp-2); max-height: 60vh; overflow: auto; border: var(--ink-line-soft); border-radius: var(--ink-r-ctl); padding: 0 var(--ink-sp-3); background: var(--card); }
+.toc-r2 { padding-left: var(--ink-sp-4); font-weight: 400; }
+.toc-fab { position: fixed; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20; background: var(--fg); color: var(--bg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+dialog#share { width: min(520px, calc(100% - 32px)); padding: var(--ink-sp-4); background: var(--bg); color: var(--fg); border: var(--ink-line); border-radius: var(--ink-r-card); }
+dialog#share::backdrop { background: rgba(0,0,0,.5); }
+.share-msg { margin: 0; padding: var(--ink-sp-3); background: var(--card); border: var(--ink-line-soft); border-radius: var(--ink-r-ctl); white-space: pre-wrap; overflow-wrap: anywhere; font: var(--ink-fs-sub)/1.6 var(--font-sans); }
+
 @media (min-width: 900px) {
   #searchForm { flex: 1 1 320px; order: 0; }
   #top, main#view, #foot, #status { padding-left: max(var(--ink-gutter), calc((100% - 760px) / 2)); padding-right: max(var(--ink-gutter), calc((100% - 760px) / 2)); }

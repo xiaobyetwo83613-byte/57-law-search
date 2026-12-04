@@ -29,6 +29,17 @@ class ConfigTest(unittest.TestCase):
                 if not r.get("own"):
                     self.assertIn(r["law"], self.names, f"{c['id']} 指到不在清單的 {r['law']}")
 
+    def test_ask_cards_and_official_notes(self):
+        for c in load("scenarios.json")["cards"]:
+            self.assertTrue(c.get("ask"), f"{c['id']} 缺 ask")
+            self.assertTrue(c.get("kw"), f"{c['id']} 缺 kw")
+        for law, arts in load("official_notes.json")["notes"].items():
+            self.assertIn(law, self.names, f"官方說明指到不在清單的 {law}")
+            for no, items in arts.items():
+                for n in items:
+                    self.assertTrue(n["url"].startswith("https://"), f"{law}{no} 連結需為 https")
+                    self.assertTrue(n.get("updated"), f"{law}{no} 缺頁面更新日期")
+
 
 if __name__ == "__main__":
     unittest.main()

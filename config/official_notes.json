@@ -1,0 +1,29 @@
+{
+  "_note": "條文旁的官方說明連結（使用者 2026-12-04 定案）。updated 是頁面標示的更新日期，2026-12-04 讀過兩頁。noaGA0q 有講漲價總數額計算與稅率；e6veRZo 講稅率、長期持有減徵、自用住宅。第 33 條以稅率內容對應。",
+  "notes": {
+    "土地稅法": {
+      "31": [
+        {
+          "title": "財政部稅務入口網：土地增值稅的課徵（含漲價總數額計算）",
+          "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/local/land-value-increment-tax/noaGA0q",
+          "org": "財政部稅務入口網",
+          "updated": "民國 115-04-23"
+        }
+      ],
+      "33": [
+        {
+          "title": "財政部稅務入口網：土地增值稅的課徵（含漲價總數額計算）",
+          "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/local/land-value-increment-tax/noaGA0q",
+          "org": "財政部稅務入口網",
+          "updated": "民國 115-04-23"
+        },
+        {
+          "title": "財政部稅務入口網：土地增值稅貼心小叮嚀（稅率、減徵、自用住宅）",
+          "url": "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/local/land-value-increment-tax/e6veRZo",
+          "org": "財政部稅務入口網",
+          "updated": "民國 114-05-19"
+        }
+      ]
+    }
+  }
+}

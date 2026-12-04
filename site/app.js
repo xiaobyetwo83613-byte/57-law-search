@@ -1,8 +1,9 @@
 // 畫面行為：路由、首頁、搜尋、法規頁、收藏、複製、字級、免責、離線提示。規格見 docs/SPEC.md。
-import { parseQuery, expandTerms, search, highlight } from "./search.js?v=2";
-import { openData } from "./data.js?v=2";
-import * as store from "./store.js?v=2";
-import { FLAGS } from "./flags.js?v=2";
+import { parseQuery, expandTerms, search, highlight } from "./search.js?v=3";
+import { openData } from "./data.js?v=3";
+import * as store from "./store.js?v=3";
+import { FLAGS } from "./flags.js?v=3";
+import { xrefSegments, splitParas, buildToc, scenarioCopyText } from "./features.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const view = $("view");
@@ -97,13 +98,22 @@ function snippet(lawId, no) {
   return it ? it.text.replace(/\s+/g, " ").slice(0, 40) + (it.text.length > 40 ? "…" : "") : "";
 }
 
+// 收藏的條文在收藏之後被偵測到修正，才算「近期修法」
+function changedSince(x) {
+  if (!FLAGS.favChangeAlert) return null;
+  return (data.version.recent || []).find((r) => r.id === x.lawId && [...(r.changed || []), ...(r.added || [])].includes(x.no) && (!x.at || r.detectedAt > x.at)) || null;
+}
 function savedList(title, items) {
   const rows = items
     .map((x) => {
       const law = data.laws.get(x.lawId);
       if (!law) return null;
+      const ch = title === "收藏" ? changedSince(x) : null;
       return h("li", {}, h("a", { class: "row", href: lawPath(x.lawId, x.no), "data-nav": "" },
-        `${law.name} ${noLabel(x.no)}`, h("span", { class: "row-sub", text: snippet(x.lawId, x.no) })));
+        `${law.name} ${noLabel(x.no)}`,
+        ch ? h("span", { class: "tag tag-tax chg-tag", text: "近期修法" }) : null,
+        ch ? h("span", { class: "row-sub", text: `官方 ${rocDate(ch.modified)} 修正；本站 ${twTime(ch.detectedAt)} 偵測。請重新核對條文。` }) : null,
+        h("span", { class: "row-sub", text: snippet(x.lawId, x.no) })));
     })
     .filter(Boolean);
   if (!rows.length) return null;
@@ -118,15 +128,7 @@ function renderHome() {
   if (FLAGS.scenarioCards && cards.length) {
     frag.append(h("section", { class: "section" },
       h("h2", { class: "section-title", text: "常見情境" }),
-      cards.map((c) => h("div", { class: "card" },
-        h("span", { class: `tag tag-${c.tag}`, text: tagName(c.tag) }),
-        h("h3", { class: "card-title", text: c.title }),
-        c.note ? h("p", { class: "note", text: c.note }) : null,
-        h("ul", { class: "list" }, c.refs.map((r) => {
-          if (r.own) return h("li", { class: "row" }, h("span", { class: "tag tag-own", text: "本站整理" }), " ", r.label);
-          return lawRow(r.law, r.art, r.label);
-        })),
-        c.verify ? h("p", { class: "note", text: "待核對：" + c.verify }) : null))));
+      cards.map(scenarioCard)));
   }
   const recent = data.version.recent || [];
   if (FLAGS.recentChanges && recent.length) {
@@ -153,6 +155,27 @@ function renderHome() {
   view.replaceChildren(frag);
 }
 
+function refLabel(r) {
+  return r.own ? r.label : `${r.law}${r.art ? " " + noLabel(r.art) : ""}　${r.label}`;
+}
+function scenarioCard(c) {
+  const ask = FLAGS.askCards && c.ask;
+  const copyBtn = FLAGS.copyScenario ? h("button", { class: "btn btn-sm", type: "button", text: "複製整張卡",
+    onclick: () => copy(scenarioCopyText(c, ask, refLabel, location.origin + "/")) }) : null;
+  return h("div", { class: "card", "data-card": c.id },
+    h("span", { class: `tag tag-${c.tag}`, text: tagName(c.tag) }),
+    ask ? h("p", { class: "ask-label", text: "客人常這樣問" }) : null,
+    h("h3", { class: "card-title", text: ask ? `「${c.ask}」` : c.title }),
+    ask ? h("p", { class: "note", text: "主題：" + c.title }) : null,
+    c.note ? h("p", { class: "note", text: c.note }) : null,
+    h("ul", { class: "list" }, c.refs.map((r) => {
+      if (r.own) return h("li", { class: "row" }, h("span", { class: "tag tag-own", text: "本站整理" }), " ", r.label);
+      return lawRow(r.law, r.art, r.label);
+    })),
+    c.verify ? h("p", { class: "note", text: "待核對：" + c.verify }) : null,
+    copyBtn ? h("div", { class: "actions" }, copyBtn) : null);
+}
+
 function tagName(tag) {
   return { buy: "買賣", rent: "租賃", tax: "稅費", land: "土地建物", condo: "公寓大廈", agent: "經紀業" }[tag] || "";
 }
@@ -175,6 +198,11 @@ function renderSearch(q) {
   const { total, results } = search(pool, p.terms, groups, { offset: 0, limit: shown, rank: FLAGS.rankedSearch });
   const words = expandTerms(p.terms, groups).flat();
   const frag = document.createDocumentFragment();
+  if (FLAGS.askCards) {
+    const sc = data.config.scenarios; const cards = (Array.isArray(sc) ? sc : (sc && sc.cards) || []);
+    const hit = cards.filter((c) => (c.kw || []).some((k) => q.includes(k))).slice(0, 2);
+    if (hit.length) frag.append(h("section", { class: "section" }, h("h2", { class: "section-title", text: "相關情境" }), hit.map(scenarioCard)));
+  }
   frag.append(h("p", { class: "note", text: p.scope ? `在「${p.scope.name}」找到 ${total} 條` : `找到 ${total} 條` }));
   if (!total) frag.append(h("p", { class: "empty", text: "找不到。可以換個說法，例如「定金」「押金」，或直接打條號「民法249」。" }));
   const ul = h("ul", { class: "list" });
@@ -215,6 +243,39 @@ async function copy(text) {
   }
 }
 
+function changeBanner(law, it) {
+  const ch = changedSince({ lawId: law.id, no: it.no });
+  if (!ch || !store.isFavorite(law.id, it.no)) return null;
+  return h("p", { class: "chg-banner" }, h("span", { class: "tag tag-tax", text: "近期修法" }),
+    ` 官方 ${rocDate(ch.modified)} 修正這條，請重新核對內容。`);
+}
+// 一項一段；有兩項以上才標「第 N 項」。條文中的「第X條」連到同法規。
+function articleText(law, it, artNos) {
+  const paras = FLAGS.paraLabels ? splitParas(it.text) : [];
+  const nodes = (text) => FLAGS.articleXref
+    ? xrefSegments(text, artNos, law.name).map((s) => s.no ? h("a", { class: "xref", href: lawPath(law.id, s.no), "data-nav": "", text: s.t }) : s.t)
+    : [text];
+  if (paras.length < 2) return h("p", { class: "art-text" }, nodes(it.text));
+  return h("div", { class: "art-paras" }, paras.map((p, i) => h("div", { class: "para" },
+    h("span", { class: "para-n", text: `第 ${i + 1} 項` }),
+    h("p", { class: "art-text" }, nodes(p.join("\n"))))));
+}
+function openShare(law, it) {
+  const url = location.origin + lawPath(law.id, it.no);
+  const msg = `${law.name} ${noLabel(it.no)}\n${it.text.replace(/\s+/g, " ").slice(0, 60)}${it.text.length > 60 ? "…" : ""}\n${url}`;
+  const dlg2 = $("share");
+  dlg2.replaceChildren(
+    h("h2", { class: "section-title", text: `分享 ${law.name} ${noLabel(it.no)}` }),
+    h("p", { class: "note", text: "對方打開連結會直接看到這一條。" }),
+    h("pre", { class: "share-msg", text: msg }),
+    h("div", { class: "actions" },
+      h("a", { class: "btn btn-primary", href: "https://line.me/R/msg/text/?" + encodeURIComponent(msg), target: "_blank", rel: "noopener", text: "用 LINE 傳送" }),
+      h("button", { class: "btn", type: "button", text: "複製網址", onclick: () => copy(url) }),
+      navigator.share ? h("button", { class: "btn", type: "button", text: "其他方式", onclick: () => navigator.share({ title: law.name, text: msg, url }).catch(() => {}) }) : null,
+      h("button", { class: "btn", type: "button", text: "關閉", onclick: () => dlg2.close() })));
+  try { dlg2.showModal(); } catch { dlg2.setAttribute("open", ""); }
+}
+
 function renderLaw(key, no) {
   const law = findLaw(key);
   if (!law) {
@@ -231,7 +292,21 @@ function renderLaw(key, no) {
   if (law.partial) frag.append(h("p", { class: "note", text: "這部只收錄部分點次（見下方），其餘請看官方全文。" }));
   frag.append(h("div", { class: "actions" }, h("a", { class: "btn btn-sm", href: lawUrl(law), target: "_blank", rel: "noopener", text: "到官方頁面核對" })));
 
+  const toc = FLAGS.lawToc ? buildToc(law.items) : [];
+  const tocBox = toc.length >= 3 ? h("details", { class: "toc", id: "toc" },
+    h("summary", { class: "btn btn-sm", text: `章節目錄（${toc.length} 項）` }),
+    h("ul", { class: "list toc-list" }, toc.map((t) => h("li", {},
+      h("a", { class: `row toc-r${t.rank}`, href: "#", "data-toc": "c-" + t.i }, t.label, t.range ? h("span", { class: "row-sub", text: t.range }) : null))))) : null;
+  if (tocBox) {
+    tocBox.addEventListener("click", (e) => {
+      const a2 = e.target.closest("a[data-toc]"); if (!a2) return;
+      e.preventDefault(); tocBox.open = false;
+      const el = document.getElementById(a2.dataset.toc); if (el) el.scrollIntoView({ block: "start" });
+    });
+    frag.append(tocBox);
+  }
   const arts = law.items.filter((x) => x.t === "a");
+  const artNos = new Set(arts.map((x) => x.no));
   const idx = no ? arts.findIndex((x) => x.no === no) : -1;
   if (no && idx >= 0) {
     const prev = arts[idx - 1], next = arts[idx + 1];
@@ -243,9 +318,10 @@ function renderLaw(key, no) {
   }
 
   const body = document.createDocumentFragment();
-  for (const it of law.items) {
-    if (it.t === "c") { body.append(h("p", { class: "chapter", text: it.text })); continue; }
-    if (it.t !== "a") continue;
+  const notes = FLAGS.officialNotes ? ((data.config.officialNotes || {})[law.name] || {}) : {};
+  law.items.forEach((it, itemIdx) => {
+    if (it.t === "c") { body.append(h("p", { class: "chapter", id: "c-" + itemIdx, text: it.text })); return; }
+    if (it.t !== "a") return;
     const fav = store.isFavorite(law.id, it.no);
     const favBtn = h("button", { class: "btn btn-sm", type: "button", text: fav ? "取消收藏" : "收藏" });
     favBtn.addEventListener("click", () => {
@@ -255,14 +331,20 @@ function renderLaw(key, no) {
     });
     body.append(h("section", { class: "art", id: "a-" + it.no },
       h("h2", { class: "art-head", text: `${noLabel(it.no)}` }),
-      h("p", { class: "art-text", text: it.text }),
+      changeBanner(law, it),
+      articleText(law, it, artNos),
       h("div", { class: "actions" },
         favBtn,
         h("button", { class: "btn btn-sm", type: "button", text: "複製", onclick: () => copy(copyText(law, it)) }),
+        FLAGS.shareArticle ? h("button", { class: "btn btn-sm", type: "button", text: "分享", onclick: () => openShare(law, it) }) : null,
         h("a", { class: "btn btn-sm", href: articleUrl(law, it.no), target: "_blank", rel: "noopener", text: "官方單條" })),
+      notes[it.no] ? h("div", { class: "official" }, h("span", { class: "tag tag-land", text: "官方說明（非條文）" }),
+        notes[it.no].map((n) => h("a", { class: "row", href: n.url, target: "_blank", rel: "noopener" }, n.title,
+          h("span", { class: "row-sub", text: `${n.org}；頁面標示更新 ${n.updated}；僅供參考，以條文為準` })))) : null,
       h("p", { class: "note", text: "本站整理自全國法規資料庫，僅供參考，非法律意見；以官方公告為準。" })));
-  }
+  });
   frag.append(body);
+  if (tocBox) frag.append(h("button", { class: "btn toc-fab", type: "button", text: "目錄", onclick: () => { tocBox.open = true; tocBox.scrollIntoView({ block: "start" }); } }));
   view.replaceChildren(frag);
 
   if (no && idx >= 0) {
