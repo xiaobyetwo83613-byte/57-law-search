@@ -121,7 +121,7 @@ function savedList(title, items) {
 }
 
 function renderHome() {
-  document.title = "法條速查";
+  document.title = "法條速查｜不動產法規與房仲常用條文，免登入手機查詢";
   const frag = document.createDocumentFragment();
   const sc = data.config.scenarios;
   const cards = Array.isArray(sc) ? sc : (sc && sc.cards) || [];

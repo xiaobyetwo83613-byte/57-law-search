@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://57-law-search.pages.dev/sitemap.xml
