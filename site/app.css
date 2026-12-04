@@ -139,3 +139,6 @@ dialog#share::backdrop { background: rgba(0,0,0,.5); }
 .partner { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ink-sp-2) var(--ink-sp-3); margin: 0 0 var(--ink-sp-3); padding: var(--ink-sp-3) var(--ink-sp-4); background: var(--t-land); color: var(--tag-fg); border-radius: var(--ink-r-ctl); }
 .partner a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .partner .note { color: inherit; margin: 0; }
+
+.back-fab { position: fixed; left: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20; background: var(--bg); color: var(--fg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+@media (min-width: 900px) { .back-fab { left: max(16px, calc((100% - 760px) / 2)); } }
