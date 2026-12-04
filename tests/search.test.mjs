@@ -128,3 +128,33 @@ test("效能：5000 條各 200 字搜兩個詞在 300 毫秒內", () => {
   assert.equal(r.total, 100);
   assert.ok(ms < 300, `耗時 ${ms.toFixed(1)} 毫秒`);
 });
+
+test("parseQuery：法規名＋關鍵字限定該法（旗標關閉時維持原行為）", () => {
+  const p = parseQuery("民法 定金", laws, aliases, { scopeLaw: true });
+  assert.equal(p.type, "keyword");
+  assert.deepEqual(p.terms, ["定金"]);
+  assert.equal(p.scope.id, "B0000001");
+  const q = parseQuery("土增稅 申報", laws, aliases, { scopeLaw: true });
+  assert.equal(q.scope.id, "G0340096");
+  assert.deepEqual(q.terms, ["申報"]);
+  const off = parseQuery("民法 定金", laws, aliases);
+  assert.deepEqual(off.terms, ["民法", "定金"]);
+  assert.equal(off.scope, undefined);
+  // 前綴不唯一或不是法規名的詞，不當成限定
+  assert.equal(parseQuery("平均地權 定金", laws, aliases, { scopeLaw: true }).scope, undefined);
+  assert.equal(parseQuery("定金 押金", laws, aliases, { scopeLaw: true }).scope, undefined);
+});
+
+test("search rank：原詞多次且集中的條文排前面，同分維持原順序", () => {
+  const d = [{ id: "L", name: "測試法", items: [
+    { t: "a", no: "1", text: "其他事項" + "甲".repeat(200) + "定金" },
+    { t: "c", text: "定金" },
+    { t: "a", no: "2", text: "定金應於期滿返還，定金不得超過二個月租金。" },
+    { t: "a", no: "3", text: "訂金之返還。" },
+  ] }];
+  const off = search(d, ["定金"], groups);
+  assert.deepEqual(off.results.map((r) => r.no), ["1", "2", "3"]);
+  const on = search(d, ["定金"], groups, { rank: true });
+  assert.equal(on.total, 3);
+  assert.deepEqual(on.results.map((r) => r.no), ["2", "3", "1"]);
+});
