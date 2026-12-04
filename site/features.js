@@ -70,6 +70,6 @@ export function scenarioCopyText(card, ask, lookup, origin) {
   if (card.note) lines.push(card.note);
   lines.push("", "相關條文：");
   for (const r of card.refs) lines.push("・" + (r.own ? r.label : lookup(r)));
-  lines.push("", `來源：法條速查 ${origin}（條文以官方公告為準，僅供參考）`);
+  lines.push("", `來源：房仲法條 ${origin}（條文以官方公告為準，僅供參考）`);
   return lines.join("\n");
 }

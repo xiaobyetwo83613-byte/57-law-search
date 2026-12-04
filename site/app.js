@@ -121,7 +121,7 @@ function savedList(title, items) {
 }
 
 function renderHome() {
-  document.title = "法條速查｜不動產法規與房仲常用條文，免登入手機查詢";
+  document.title = "房仲法條｜不動產法規與常用條文，免登入手機查詢";
   const frag = document.createDocumentFragment();
   const sc = data.config.scenarios;
   const cards = Array.isArray(sc) ? sc : (sc && sc.cards) || [];
@@ -193,7 +193,7 @@ function renderSearch(q) {
   if (p.type === "article") return navigate(lawPath(p.law.id, p.no), true);
   if (p.type === "law") return navigate(lawPath(p.law.id), true);
   if (p.type === "empty") return renderHome();
-  document.title = `${q}｜法條速查`;
+  document.title = `${q}｜房仲法條`;
   const pool = p.scope ? lawsForSearch().filter((l) => l.id === p.scope.id) : lawsForSearch();
   const { total, results } = search(pool, p.terms, groups, { offset: 0, limit: shown, rank: FLAGS.rankedSearch });
   const words = expandTerms(p.terms, groups).flat();
@@ -282,7 +282,7 @@ function renderLaw(key, no) {
     view.replaceChildren(h("p", { class: "empty", text: "找不到這部法規。" }), h("a", { href: "/", "data-nav": "", text: "回首頁" }));
     return;
   }
-  document.title = `${law.name}｜法條速查`;
+  document.title = `${law.name}｜房仲法條`;
   const frag = document.createDocumentFragment();
   frag.append(h("h1", { class: "art-head", text: law.name }));
   const gen = data.version.generatedAt;

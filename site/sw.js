@@ -1,5 +1,5 @@
 // Service worker：網站本體快取優先，導覽請求離線回 index.html，/data/ 交給 data.js。
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL = "shell-" + VERSION;
 const DATA = "law-data-v1";
 const FILES = [
