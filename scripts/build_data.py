@@ -174,7 +174,8 @@ def build(args):
                       "file": f"laws/{law['id']}.json"})
     conf = {"aliases": strip_note(load_json(cfg_dir / "aliases.json", {})).get("aliases", {}),
             "synonyms": strip_note(load_json(cfg_dir / "synonyms.json", {})).get("groups", strip_note(load_json(cfg_dir / "synonyms.json", {}))),
-            "scenarios": strip_note(load_json(cfg_dir / "scenarios.json", {})).get("cards", [])}
+            "scenarios": strip_note(load_json(cfg_dir / "scenarios.json", {})).get("cards", []),
+            "officialNotes": strip_note(load_json(cfg_dir / "official_notes.json", {})).get("notes", {})}
     cs = dumps(conf)
     files["config.json"] = cs
 
