@@ -51,5 +51,5 @@ test("scenarioCopyText 內容與來源", () => {
   assert.match(out, /^問：客人問？\n主題：主題\n說明/);
   assert.match(out, /・民法 第 249 條　定金/);
   assert.match(out, /・本站整理/);
-  assert.match(out, /來源：法條速查 https:\/\/x\//);
+  assert.match(out, /來源：房仲法條 https:\/\/x\//);
 });

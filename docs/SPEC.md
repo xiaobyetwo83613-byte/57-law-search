@@ -1,4 +1,4 @@
-# 法條速查 App 規格（第一版）
+# 房仲法條 App 規格（第一版）
 
 > 依據：規劃文件 https://claude.ai/artifact/CnwT69RR2ZzShHUNQfarUT（2026-12-02 定案）、情境卡片審閱 https://claude.ai/artifact/XwkS66V3uaeedNM8GdjbhP（12 張全採用）。
 > 介面照六組設計系統「六組墨線」（57-RealEstate-AI 的 docs/DESIGN_SYSTEM.md），本 repo 的變數放 `site/ink.css`。
@@ -135,7 +135,7 @@ Cloudflare Pages 沒有 404.html 時會把未知路徑回 index.html，所以不
 2. 法規資料存在 Cache Storage：開啟時先用手機裡的資料立刻顯示，背景抓 `version.json`（不快取），逐部比對 hash，只下載變動的法規檔。
 3. 更新完成顯示一行提示「法規資料已更新到 …（台灣時間）」。抓不到就照用手機裡的資料，提示列顯示「離線中，使用 … 的資料」，不跳錯誤視窗。
 4. 第一次開啟沒網路也沒快取：顯示白話錯誤「第一次使用需要連網下載法規資料」。
-5. 可加到主畫面（manifest：名稱「法條速查」、直式、白底）。
+5. 可加到主畫面（manifest：名稱「房仲法條」、直式、白底）。
 
 ### 4.8 外觀（六組墨線）
 
