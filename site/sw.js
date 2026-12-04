@@ -1,10 +1,10 @@
 // Service worker：網站本體快取優先，導覽請求離線回 index.html，/data/ 交給 data.js。
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = "shell-" + VERSION;
 const DATA = "law-data-v1";
 const FILES = [
-  "/", "/index.html", "/ink.css?v=1", "/app.css?v=1", "/app.js?v=1", "/search.js?v=1",
-  "/data.js?v=1", "/store.js?v=1", "/flags.js?v=1", "/manifest.webmanifest", "/icon.svg",
+  "/", "/index.html", "/ink.css?v=2", "/app.css?v=2", "/app.js?v=2", "/search.js?v=2",
+  "/data.js?v=2", "/store.js?v=2", "/flags.js?v=2", "/manifest.webmanifest", "/icon.svg",
 ];
 
 self.addEventListener("install", (e) => {

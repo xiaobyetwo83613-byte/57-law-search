@@ -1,8 +1,8 @@
 // 畫面行為：路由、首頁、搜尋、法規頁、收藏、複製、字級、免責、離線提示。規格見 docs/SPEC.md。
-import { parseQuery, expandTerms, search, highlight } from "./search.js?v=1";
-import { openData } from "./data.js?v=1";
-import * as store from "./store.js?v=1";
-import { FLAGS } from "./flags.js?v=1";
+import { parseQuery, expandTerms, search, highlight } from "./search.js?v=2";
+import { openData } from "./data.js?v=2";
+import * as store from "./store.js?v=2";
+import { FLAGS } from "./flags.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const view = $("view");
@@ -166,15 +166,16 @@ function renderSearch(q) {
   const aliases = (data.config.aliases) || {};
   const groups = (data.config.synonyms) || [];
   const refs = lawEntries();
-  const p = parseQuery(q, refs, aliases);
+  const p = parseQuery(q, refs, aliases, { scopeLaw: FLAGS.lawScopedSearch });
   if (p.type === "article") return navigate(lawPath(p.law.id, p.no), true);
   if (p.type === "law") return navigate(lawPath(p.law.id), true);
   if (p.type === "empty") return renderHome();
   document.title = `${q}｜法條速查`;
-  const { total, results } = search(lawsForSearch(), p.terms, groups, { offset: 0, limit: shown });
+  const pool = p.scope ? lawsForSearch().filter((l) => l.id === p.scope.id) : lawsForSearch();
+  const { total, results } = search(pool, p.terms, groups, { offset: 0, limit: shown, rank: FLAGS.rankedSearch });
   const words = expandTerms(p.terms, groups).flat();
   const frag = document.createDocumentFragment();
-  frag.append(h("p", { class: "note", text: `找到 ${total} 條` }));
+  frag.append(h("p", { class: "note", text: p.scope ? `在「${p.scope.name}」找到 ${total} 條` : `找到 ${total} 條` }));
   if (!total) frag.append(h("p", { class: "empty", text: "找不到。可以換個說法，例如「定金」「押金」，或直接打條號「民法249」。" }));
   const ul = h("ul", { class: "list" });
   for (const r of results) {

@@ -31,7 +31,7 @@ export function resolveLaw(text, laws, aliases = {}) {
 }
 
 /** 解析搜尋框輸入。 */
-export function parseQuery(q, laws, aliases = {}) {
+export function parseQuery(q, laws, aliases = {}, { scopeLaw = false } = {}) {
   const raw = String(q ?? "").trim();
   if (!raw) return { type: "empty" };
   const compact = squash(raw);
@@ -50,6 +50,13 @@ export function parseQuery(q, laws, aliases = {}) {
   }
 
   const terms = [...new Set(raw.split(/\s+/).filter(Boolean))];
+  if (scopeLaw && terms.length > 1) {
+    // 「民法 定金」：其中一個詞剛好是法規正式名稱或簡稱，就限定在該法搜尋其餘關鍵字。
+    for (const t of terms) {
+      const law = laws.find((l) => l.name === t) || (Object.prototype.hasOwnProperty.call(aliases, t) ? laws.find((l) => l.name === aliases[t]) : null);
+      if (law) return { type: "keyword", terms: terms.filter((x) => x !== t), scope: law };
+    }
+  }
   return { type: "keyword", terms };
 }
 
@@ -64,12 +71,36 @@ export function expandTerms(terms, groups = []) {
   });
 }
 
-/** 全文搜尋：每個詞組至少一個詞出現（AND of OR）。法規順序、條文順序。 */
-export function search(laws, terms, groups = [], { offset = 0, limit = 50 } = {}) {
+function countOf(text, w) {
+  let n = 0;
+  for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + w.length)) n++;
+  return n;
+}
+
+/** 單一條文的相關度分數（越高越前面）：原詞比同義詞重、出現次數、章名命中、短而集中的條文。 */
+export function scoreArticle(text, chapter, sets) {
+  let score = 0;
+  let occ = 0;
+  for (const set of sets) {
+    let best = 0;
+    set.forEach((w, i) => {
+      const c = countOf(text, w);
+      if (!c) return;
+      occ += c;
+      best = Math.max(best, (i === 0 ? 4 : 2) + Math.min(c, 3));
+    });
+    score += best;
+    if (chapter && set.some((w) => chapter.includes(w))) score += 3;
+  }
+  const len = Math.max(text.length, 40);
+  return score + Math.min(10, (occ / len) * 300);
+}
+
+/** 全文搜尋：每個詞組至少一個詞出現（AND of OR）。rank=true 依相關度排序（同分維持法規、條文順序）。 */
+export function search(laws, terms, groups = [], { offset = 0, limit = 50, rank = false } = {}) {
   const sets = expandTerms(terms, groups);
-  const results = [];
-  let total = 0;
-  if (!sets.length) return { total, results };
+  const hits = [];
+  if (!sets.length) return { total: 0, results: [] };
   for (const law of laws) {
     let chapter = "";
     for (const it of law.items || []) {
@@ -79,28 +110,12 @@ export function search(laws, terms, groups = [], { offset = 0, limit = 50 } = {}
       }
       if (it.t !== "a") continue;
       const text = it.text || "";
-      let ok = true;
-      for (const set of sets) {
-        let any = false;
-        for (const w of set) {
-          if (text.includes(w)) {
-            any = true;
-            break;
-          }
-        }
-        if (!any) {
-          ok = false;
-          break;
-        }
-      }
-      if (!ok) continue;
-      total++;
-      if (total > offset && results.length < limit) {
-        results.push({ lawId: law.id, lawName: law.name, no: it.no, text, chapter });
-      }
+      if (!sets.every((set) => set.some((w) => text.includes(w)))) continue;
+      hits.push({ lawId: law.id, lawName: law.name, no: it.no, text, chapter, score: rank ? scoreArticle(text, chapter, sets) : 0 });
     }
   }
-  return { total, results };
+  if (rank) hits.sort((x, y) => y.score - x.score); // Array.sort 為穩定排序
+  return { total: hits.length, results: hits.slice(offset, offset + limit) };
 }
 
 /** 把文字切成命中與非命中段；長詞優先、不重疊。 */
