@@ -135,3 +135,7 @@ dialog#share::backdrop { background: rgba(0,0,0,.5); }
   #searchForm { flex: 1 1 320px; order: 0; }
   #top, main#view, #foot, #status { padding-left: max(var(--ink-gutter), calc((100% - 760px) / 2)); padding-right: max(var(--ink-gutter), calc((100% - 760px) / 2)); }
 }
+
+.partner { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ink-sp-2) var(--ink-sp-3); margin: 0 0 var(--ink-sp-3); padding: var(--ink-sp-3) var(--ink-sp-4); background: var(--t-land); color: var(--tag-fg); border-radius: var(--ink-r-ctl); }
+.partner a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.partner .note { color: inherit; margin: 0; }
