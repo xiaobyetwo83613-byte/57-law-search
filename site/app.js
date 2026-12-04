@@ -172,6 +172,13 @@ function renderHome() {
 function refLabel(r) {
   return r.own ? r.label : `${r.law}${r.art ? " " + noLabel(r.art) : ""}　${r.label}`;
 }
+// 說明以「結論：」開頭時，當成這個常見問題的答案，用醒目的區塊顯示
+function noteBlock(note) {
+  if (!note) return null;
+  const m = /^結論：([\s\S]*)$/.exec(note);
+  if (!m) return h("p", { class: "note", text: note });
+  return h("p", { class: "answer" }, h("strong", { class: "answer-label", text: "答案" }), m[1]);
+}
 function scenarioCard(c) {
   const ask = FLAGS.askCards && c.ask;
   const copyBtn = FLAGS.copyScenario ? h("button", { class: "btn btn-sm", type: "button", text: "複製整張卡",
@@ -181,7 +188,7 @@ function scenarioCard(c) {
     ask ? h("p", { class: "ask-label", text: "客人常這樣問" }) : null,
     h("h3", { class: "card-title", text: ask ? `「${c.ask}」` : c.title }),
     ask ? h("p", { class: "note", text: "主題：" + c.title }) : null,
-    c.note ? h("p", { class: "note", text: c.note }) : null,
+    noteBlock(c.note),
     h("ul", { class: "list" }, c.refs.map((r) => {
       if (r.own) return h("li", { class: "row" }, h("span", { class: "tag tag-own", text: "本站整理" }), " ", r.label);
       return lawRow(r.law, r.art, r.label, c.id);

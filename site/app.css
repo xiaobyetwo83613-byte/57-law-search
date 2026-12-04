@@ -142,3 +142,5 @@ dialog#share::backdrop { background: rgba(0,0,0,.5); }
 
 .back-fab { position: fixed; left: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20; background: var(--bg); color: var(--fg); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 @media (min-width: 900px) { .back-fab { left: max(16px, calc((100% - 760px) / 2)); } }
+.answer { margin: var(--ink-sp-2) 0; padding: var(--ink-sp-3); background: var(--t-rent); color: var(--tag-fg); border-radius: var(--ink-r-ctl); font-weight: 700; line-height: 1.7; }
+.answer-label { display: inline-block; margin-right: var(--ink-sp-2); padding: 1px var(--ink-sp-2); background: var(--bg); color: var(--fg); border-radius: var(--ink-r-tag); font-size: var(--ink-fs-note); }
