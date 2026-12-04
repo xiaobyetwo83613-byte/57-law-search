@@ -36,7 +36,7 @@ function twTime(iso) {
 }
 
 function rocDate(s) {
-  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(s || "");
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(s || "").replace(/[-/]/g, ""));
   if (!m) return s || "未提供";
   return `民國 ${Number(m[1]) - 1911} 年 ${m[2]} 月 ${m[3]} 日（${m[1]}-${m[2]}-${m[3]}）`;
 }
@@ -58,6 +58,13 @@ function setStatus(msg, autoHideMs) {
   if (autoHideMs) setStatus._t = setTimeout(() => (s.hidden = true), autoHideMs);
 }
 
+// 日期標示：有官方修正日就寫修正日；人工匯入的沒有修正日，改寫公告生效日，不寫「未提供」。
+function dateLabel(x, long = false) {
+  if (x.modified) return long ? `官方最後修正：${rocDate(x.modified)}` : `修正 ${rocDate(x.modified)}`;
+  if (x.effective) return long ? `官方公告生效：${rocDate(x.effective)}` : `生效 ${rocDate(x.effective)}`;
+  return long ? "官方日期：未提供" : "日期未提供";
+}
+
 // ---------- 資料查找 ----------
 const lawEntries = () => data.version.laws;
 function findLaw(key) {
@@ -77,18 +84,19 @@ const noLabel = (no) => {
 };
 const lawPath = (id, no) => "/law/" + encodeURIComponent(id) + (no ? "#" + no : "");
 
-function navigate(url, replace = false) {
-  if (replace) history.replaceState(null, "", url);
-  else history.pushState(null, "", url);
+function navigate(url, replace = false, state = null) {
+  if (replace) history.replaceState(state, "", url);
+  else history.pushState(state, "", url);
   render();
 }
+let pendingCard = null; // 從法條頁回到首頁時要捲到的情境卡
 
 // ---------- 首頁 ----------
-function lawRow(name, no, sub) {
+function lawRow(name, no, sub, cardId) {
   const e = lawByName(name);
   const label = no ? `${name} ${noLabel(no)}` : name;
   if (!e) return h("li", { class: "row" }, label, h("span", { class: "row-sub", text: "（原文整理中）" }));
-  return h("li", {}, h("a", { class: "row", href: lawPath(e.id, no), "data-nav": "" }, label,
+  return h("li", {}, h("a", { class: "row", href: lawPath(e.id, no), "data-nav": "", "data-from": cardId || null }, label,
     sub ? h("span", { class: "row-sub", text: sub }) : null));
 }
 
@@ -150,13 +158,26 @@ function renderHome() {
   if (rec) frag.append(rec);
   const lawsList = h("section", { class: "section" }, h("h2", { class: "section-title", text: "全部法規" }),
     h("ul", { class: "list" }, lawEntries().map((e) => h("li", {}, h("a", { class: "row", href: lawPath(e.id), "data-nav": "" },
-      e.name, h("span", { class: "row-sub", text: `${e.articles} 條；修正 ${rocDate(e.modified)}` }))))));
+      e.name, h("span", { class: "row-sub", text: `${e.articles} 條；${dateLabel(e)}` }))))));
   frag.append(lawsList);
   view.replaceChildren(frag);
+  if (pendingCard) {
+    const el = document.querySelector(`[data-card="${pendingCard}"]`);
+    pendingCard = null;
+    if (el) { el.scrollIntoView({ block: "start" }); window.scrollBy(0, -110); return true; }
+  }
+  return false;
 }
 
 function refLabel(r) {
   return r.own ? r.label : `${r.law}${r.art ? " " + noLabel(r.art) : ""}　${r.label}`;
+}
+// 說明以「結論：」開頭時，當成這個常見問題的答案，用醒目的區塊顯示
+function noteBlock(note) {
+  if (!note) return null;
+  const m = /^結論：([\s\S]*)$/.exec(note);
+  if (!m) return h("p", { class: "note", text: note });
+  return h("p", { class: "answer" }, h("strong", { class: "answer-label", text: "答案" }), m[1]);
 }
 function scenarioCard(c) {
   const ask = FLAGS.askCards && c.ask;
@@ -167,10 +188,10 @@ function scenarioCard(c) {
     ask ? h("p", { class: "ask-label", text: "客人常這樣問" }) : null,
     h("h3", { class: "card-title", text: ask ? `「${c.ask}」` : c.title }),
     ask ? h("p", { class: "note", text: "主題：" + c.title }) : null,
-    c.note ? h("p", { class: "note", text: c.note }) : null,
+    noteBlock(c.note),
     h("ul", { class: "list" }, c.refs.map((r) => {
       if (r.own) return h("li", { class: "row" }, h("span", { class: "tag tag-own", text: "本站整理" }), " ", r.label);
-      return lawRow(r.law, r.art, r.label);
+      return lawRow(r.law, r.art, r.label, c.id);
     })),
     c.verify ? h("p", { class: "note", text: "待核對：" + c.verify }) : null,
     copyBtn ? h("div", { class: "actions" }, copyBtn) : null);
@@ -224,7 +245,7 @@ function renderSearch(q) {
 
 // ---------- 法規頁 ----------
 function copyText(law, it) {
-  return `${law.name} ${noLabel(it.no)}\n${it.text}\n修正日期：${rocDate(law.modified)}\n資料來源：${law.source === "manual" ? "行政院網站（內政部公告）" : "全國法規資料庫"} ${articleUrl(law, it.no)}`;
+  return `${law.name} ${noLabel(it.no)}\n${it.text}\n${law.modified ? "修正日期：" + rocDate(law.modified) : "公告生效日：" + rocDate(law.effective)}${law.source === "manual" && law.checkedAt ? "（本站核對日 " + law.checkedAt + "）" : ""}\n資料來源：${law.source === "manual" ? "行政院網站（內政部公告）" : "全國法規資料庫"} ${articleUrl(law, it.no)}`;
 }
 
 async function copy(text) {
@@ -284,9 +305,15 @@ function renderLaw(key, no) {
   }
   document.title = `${law.name}｜房仲法條`;
   const frag = document.createDocumentFragment();
+  let backBtn = null; // 從情境卡點進來才有，固定在畫面左下角，捲到哪都看得到
+  const from = FLAGS.scenarioBack && history.state && history.state.from;
+  const fromCard = from && (data.config.scenarios || []).find((c) => c.id === from);
+  if (fromCard) {
+    backBtn = h("a", { class: "btn back-fab", href: "/", "data-nav": "", "data-back": fromCard.id, text: "返回常見情境" });
+  }
   frag.append(h("h1", { class: "art-head", text: law.name }));
   const gen = data.version.generatedAt;
-  frag.append(h("p", { class: "dates", text: `官方最後修正：${rocDate(law.modified)}` }));
+  frag.append(h("p", { class: "dates", text: dateLabel(law, true) }));
   frag.append(h("p", { class: "dates", text: `本站同步：${twTime(gen)}（台灣時間）` }));
   if (law.source === "manual") frag.append(h("p", { class: "dates", text: `人工匯入，最後核對日 ${law.checkedAt || "未提供"}` }));
   if (law.partial) frag.append(h("p", { class: "note", text: "這部只收錄部分點次（見下方），其餘請看官方全文。" }));
@@ -344,6 +371,7 @@ function renderLaw(key, no) {
       h("p", { class: "note", text: "本站整理自全國法規資料庫，僅供參考，非法律意見；以官方公告為準。" })));
   });
   frag.append(body);
+  if (backBtn) frag.append(backBtn);
   if (tocBox) frag.append(h("button", { class: "btn toc-fab", type: "button", text: "目錄", onclick: () => { tocBox.open = true; tocBox.scrollIntoView({ block: "start" }); } }));
   view.replaceChildren(frag);
 
@@ -374,8 +402,7 @@ function render() {
   const q = (params.get("q") || "").trim();
   $("q").value = q;
   if (q) return renderSearch(q);
-  renderHome();
-  window.scrollTo(0, 0);
+  if (!renderHome()) window.scrollTo(0, 0);
 }
 
 function renderDates() {
@@ -394,7 +421,11 @@ document.addEventListener("click", (e) => {
   if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault();
   shown = 50;
-  navigate(a.getAttribute("href"));
+  if (a.dataset.back) pendingCard = a.dataset.back;
+  const href = a.getAttribute("href");
+  const carry = history.state && history.state.from;
+  const keep = a.dataset.from || (carry && /^\/law\//.test(href) ? carry : null);
+  navigate(href, false, keep ? { from: keep } : null);
 });
 window.addEventListener("popstate", render);
 $("home").addEventListener("click", (e) => { e.preventDefault(); shown = 50; navigate("/"); });
